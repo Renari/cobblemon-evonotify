@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.arimil.evonotify.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "client": [
+    "AddEvolutionPacketMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

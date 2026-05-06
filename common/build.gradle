@@ -1,0 +1,55 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    neoFormVersion = neo_form_version
+    def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+}
+
+dependencies {
+    compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+    compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
+    annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
+
+    // Cobblemon common API (intermediary-mapped, for IDE resolution only)
+    compileOnly "com.cobblemon:mod:${cobblemon_version}"
+}
+
+// Common's own compilation will fail due to mapping mismatches between
+// NeoForm (Mojang) and Cobblemon's intermediary names. This is expected.
+// Actual compilation happens in platform modules with proper remapped deps.
+// Common's own compilation will fail due to mapping mismatches.
+// Actual compilation happens in platform modules with proper remapped deps.
+tasks.named('compileJava') { enabled = false }
+tasks.named('javadoc') { enabled = false }
+
+// Export source directories for platform modules to compile
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonKotlin {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonKotlin file('src/main/kotlin')
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+}
